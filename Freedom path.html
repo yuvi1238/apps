@@ -1,0 +1,1725 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <meta name="theme-color" content="#0a0a0f" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    
+    <title>Freedom Path - Fitness Tracker</title>
+    
+    <!-- PWA Manifest -->
+    <link rel="manifest" href="manifest.json" />
+    
+    <!-- Apple Touch Icon -->
+    <link rel="apple-touch-icon" href="icons/icon-192.png" />
+    
+    <style>
+        /* ── Reset & Base ── */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: -apple-system, 'Segoe UI', system-ui, sans-serif;
+            background: #0a0a0f;
+            color: #e0e0e0;
+            min-height: 100vh;
+            min-height: 100dvh;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            padding: 12px;
+            background-image: radial-gradient(circle at 20% 50%, #0d1a2b 0%, #0a0a0f 70%);
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .container {
+            background: rgba(20, 25, 35, 0.92);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            padding: 20px 16px 24px;
+            border-radius: 24px;
+            max-width: 560px;
+            width: 100%;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.8), 0 0 40px rgba(30, 100, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.04);
+            margin: 0 auto;
+            position: relative;
+            overflow: hidden;
+            max-height: 98vh;
+            overflow-y: auto;
+        }
+
+        .container::-webkit-scrollbar {
+            width: 3px;
+        }
+        .container::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .container::-webkit-scrollbar-thumb {
+            background: #334466;
+            border-radius: 10px;
+        }
+
+        /* ── Header ── */
+        .app-header {
+            text-align: center;
+            margin-bottom: 18px;
+            position: sticky;
+            top: 0;
+            background: rgba(20, 25, 35, 0.95);
+            padding: 6px 0 12px;
+            z-index: 10;
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+        }
+
+        .app-header h1 {
+            font-size: 24px;
+            font-weight: 800;
+            background: linear-gradient(135deg, #4fc3f7, #7c4dff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: -0.5px;
+        }
+
+        .app-header .sub {
+            font-size: 11px;
+            color: #8899bb;
+            margin-top: 2px;
+            letter-spacing: 0.3px;
+        }
+
+        /* ── Tab Navigation ── */
+        .tabs {
+            display: flex;
+            gap: 4px;
+            background: rgba(255, 255, 255, 0.04);
+            border-radius: 16px;
+            padding: 4px;
+            margin-bottom: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.04);
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 10px 8px;
+            border: none;
+            border-radius: 12px;
+            background: transparent;
+            color: #8899bb;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            touch-action: manipulation;
+            user-select: none;
+        }
+
+        .tab-btn.active {
+            background: rgba(79, 195, 247, 0.12);
+            color: #4fc3f7;
+            box-shadow: 0 2px 12px rgba(79, 195, 247, 0.08);
+        }
+
+        .tab-btn:active {
+            transform: scale(0.95);
+        }
+
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ─── TAB 1: PROGRESS ─── */
+        /* Timer */
+        .timer-section {
+            text-align: center;
+            background: rgba(255, 255, 255, 0.02);
+            border-radius: 18px;
+            padding: 20px 14px 16px;
+            border: 1px solid rgba(255, 255, 255, 0.04);
+            margin-bottom: 14px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .timer-section::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle at center, rgba(79, 195, 247, 0.03) 0%, transparent 70%);
+            pointer-events: none;
+        }
+
+        .days-number {
+            font-size: 64px;
+            font-weight: 800;
+            line-height: 1;
+            color: #4fc3f7;
+            text-shadow: 0 0 40px rgba(79, 195, 247, 0.15);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .days-label {
+            font-size: 13px;
+            color: #8899bb;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            margin-top: 2px;
+        }
+
+        .streak-detail {
+            display: flex;
+            justify-content: center;
+            gap: 16px;
+            margin-top: 10px;
+            font-size: 12px;
+            color: #99aacd;
+            flex-wrap: wrap;
+        }
+
+        .streak-detail span {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .streak-detail .num {
+            color: #fff;
+            font-weight: 700;
+            font-size: 15px;
+            min-width: 22px;
+            display: inline-block;
+        }
+
+        .progress-wrap {
+            margin: 12px 0 4px;
+            background: rgba(255, 255, 255, 0.06);
+            border-radius: 100px;
+            height: 4px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #4fc3f7, #7c4dff);
+            border-radius: 100px;
+            transition: width 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .next-badge-label {
+            text-align: right;
+            font-size: 10px;
+            color: #667799;
+            margin-top: 3px;
+        }
+
+        .points-box {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+            font-size: 18px;
+            font-weight: 700;
+            color: #ffd866;
+            background: rgba(255, 216, 102, 0.06);
+            padding: 8px 18px;
+            border-radius: 60px;
+            margin: 4px 0 12px;
+            border: 1px solid rgba(255, 216, 102, 0.08);
+        }
+
+        .points-box span {
+            font-size: 12px;
+            font-weight: 400;
+            color: #99aacd;
+        }
+
+        .badge-section {
+            margin: 10px 0 12px;
+        }
+
+        .badge-section h3 {
+            font-size: 12px;
+            font-weight: 600;
+            color: #99aacd;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            margin-bottom: 8px;
+        }
+
+        .badge-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+            min-height: 32px;
+        }
+
+        .badge {
+            background: rgba(255, 215, 0, 0.08);
+            padding: 4px 12px 4px 10px;
+            border-radius: 30px;
+            font-size: 12px;
+            font-weight: 500;
+            border: 1px solid rgba(255, 215, 0, 0.15);
+            color: #ffd866;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            animation: badgePop 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .badge.locked {
+            opacity: 0.12;
+            border-color: rgba(255, 255, 255, 0.02);
+            color: #445566;
+            filter: grayscale(0.9);
+        }
+
+        @keyframes badgePop {
+            0% { transform: scale(0.8); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        /* ─── TAB 2: WORKOUTS ─── */
+        .workout-section {
+            background: rgba(255, 255, 255, 0.02);
+            border-radius: 16px;
+            padding: 14px 14px;
+            border: 1px solid rgba(255, 255, 255, 0.04);
+            margin-bottom: 12px;
+        }
+
+        .workout-section h3 {
+            font-size: 12px;
+            font-weight: 600;
+            color: #99aacd;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            margin-bottom: 10px;
+        }
+
+        .workout-input-row {
+            display: flex;
+            gap: 8px;
+        }
+
+        .workout-input-row input,
+        .workout-input-row select {
+            flex: 1;
+            padding: 10px 12px;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            color: #fff;
+            font-size: 14px !important;
+            outline: none;
+            transition: border 0.2s;
+            min-height: 42px;
+        }
+
+        .workout-input-row input:focus,
+        .workout-input-row select:focus {
+            border-color: rgba(79, 195, 247, 0.3);
+        }
+
+        .workout-input-row input::placeholder {
+            color: #556688;
+        }
+
+        .workout-input-row select option {
+            background: #1a1a2e;
+            color: #fff;
+        }
+
+        .btn {
+            padding: 10px 16px;
+            border: none;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            white-space: nowrap;
+            min-height: 42px;
+            touch-action: manipulation;
+            user-select: none;
+        }
+
+        .btn:active {
+            transform: scale(0.95);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #1a73e8, #7c4dff);
+            color: #fff;
+            box-shadow: 0 4px 16px rgba(79, 195, 247, 0.12);
+        }
+
+        .btn-primary:active {
+            box-shadow: 0 2px 8px rgba(79, 195, 247, 0.2);
+        }
+
+        .btn-danger {
+            background: rgba(220, 20, 60, 0.12);
+            color: #ff6b7a;
+            border: 1px solid rgba(220, 20, 60, 0.15);
+        }
+
+        .btn-danger:active {
+            background: rgba(220, 20, 60, 0.2);
+        }
+
+        .btn-success {
+            background: rgba(0, 200, 120, 0.12);
+            color: #4ade80;
+            border: 1px solid rgba(0, 200, 120, 0.15);
+        }
+
+        .btn-success:active {
+            background: rgba(0, 200, 120, 0.2);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.05);
+            color: #99aacd;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+        }
+
+        .btn-secondary:active {
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        .btn-warning {
+            background: rgba(255, 165, 0, 0.12);
+            color: #ffb347;
+            border: 1px solid rgba(255, 165, 0, 0.15);
+        }
+
+        .btn-warning:active {
+            background: rgba(255, 165, 0, 0.2);
+        }
+
+        .btn-sm {
+            padding: 6px 12px;
+            min-height: 30px;
+            font-size: 11px;
+        }
+
+        .workout-list {
+            margin-top: 10px;
+            max-height: 180px;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .workout-list::-webkit-scrollbar {
+            width: 3px;
+        }
+        .workout-list::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .workout-list::-webkit-scrollbar-thumb {
+            background: #334466;
+            border-radius: 10px;
+        }
+
+        .workout-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 6px 4px;
+            font-size: 13px;
+            color: #bbccdd;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+            gap: 8px;
+        }
+
+        .workout-item .info {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex: 1;
+            min-width: 0;
+        }
+
+        .workout-item .info .name {
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .workout-item .info .type-badge {
+            font-size: 10px;
+            padding: 2px 8px;
+            border-radius: 20px;
+            background: rgba(79, 195, 247, 0.1);
+            color: #4fc3f7;
+            border: 1px solid rgba(79, 195, 247, 0.1);
+            white-space: nowrap;
+        }
+
+        .workout-item .time {
+            font-size: 10px;
+            color: #667799;
+            white-space: nowrap;
+        }
+
+        .workout-item .actions {
+            display: flex;
+            gap: 4px;
+        }
+
+        .workout-item .actions button {
+            background: none;
+            border: none;
+            color: #556688;
+            cursor: pointer;
+            font-size: 14px;
+            padding: 4px 6px;
+            transition: color 0.2s;
+            touch-action: manipulation;
+        }
+
+        .workout-item .actions button:active {
+            color: #ff6b7a;
+        }
+
+        /* ─── TAB 3: WORKOUT SPLIT ─── */
+        .split-section {
+            background: rgba(255, 255, 255, 0.02);
+            border-radius: 16px;
+            padding: 14px;
+            border: 1px solid rgba(255, 255, 255, 0.04);
+            margin-bottom: 12px;
+        }
+
+        .split-section h3 {
+            font-size: 12px;
+            font-weight: 600;
+            color: #99aacd;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            margin-bottom: 10px;
+        }
+
+        .split-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+            gap: 8px;
+        }
+
+        .split-card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 12px;
+            padding: 10px 12px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            position: relative;
+        }
+
+        .split-card:active {
+            transform: scale(0.96);
+        }
+
+        .split-card.active {
+            border-color: rgba(79, 195, 247, 0.3);
+            background: rgba(79, 195, 247, 0.05);
+        }
+
+        .split-card .day {
+            font-size: 11px;
+            color: #667799;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .split-card .muscle {
+            font-size: 14px;
+            font-weight: 600;
+            color: #e0e0e0;
+            margin-top: 2px;
+        }
+
+        .split-card .exercises {
+            font-size: 11px;
+            color: #8899bb;
+            margin-top: 4px;
+        }
+
+        .split-card .edit-split-btn {
+            position: absolute;
+            top: 4px;
+            right: 4px;
+            background: none;
+            border: none;
+            color: #556688;
+            font-size: 12px;
+            padding: 4px;
+            cursor: pointer;
+        }
+
+        .split-card .edit-split-btn:active {
+            color: #4fc3f7;
+        }
+
+        /* Split Editor Modal */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            z-index: 1000;
+            padding: 20px;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-overlay.show {
+            display: flex;
+        }
+
+        .modal {
+            background: rgba(20, 25, 35, 0.98);
+            border-radius: 24px;
+            padding: 24px 20px;
+            max-width: 480px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6);
+        }
+
+        .modal h2 {
+            font-size: 20px;
+            margin-bottom: 16px;
+            color: #e0e0e0;
+        }
+
+        .modal label {
+            font-size: 13px;
+            color: #99aacd;
+            display: block;
+            margin: 12px 0 4px;
+        }
+
+        .modal input,
+        .modal textarea {
+            width: 100%;
+            padding: 10px 12px;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            color: #fff;
+            font-size: 14px !important;
+            outline: none;
+            transition: border 0.2s;
+        }
+
+        .modal input:focus,
+        .modal textarea:focus {
+            border-color: rgba(79, 195, 247, 0.3);
+        }
+
+        .modal textarea {
+            min-height: 60px;
+            resize: vertical;
+            font-family: inherit;
+        }
+
+        .modal .modal-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 18px;
+        }
+
+        .modal .modal-actions .btn {
+            flex: 1;
+        }
+
+        /* ─── TAB 4: ACTIONS ─── */
+        .actions-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+
+        .actions-grid .btn {
+            width: 100%;
+            padding: 12px;
+            font-size: 12px;
+        }
+
+        /* ─── Toast ─── */
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: rgba(15, 20, 30, 0.95);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            padding: 12px 22px;
+            border-radius: 14px;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            color: #fff;
+            font-weight: 500;
+            font-size: 13px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+            transition: all 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+            z-index: 999;
+            pointer-events: none;
+            text-align: center;
+            max-width: 90%;
+            min-width: 180px;
+        }
+
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+            opacity: 1;
+        }
+
+        .toast.success {
+            border-color: rgba(0, 200, 120, 0.3);
+        }
+        .toast.error {
+            border-color: rgba(220, 20, 60, 0.3);
+        }
+        .toast.info {
+            border-color: rgba(79, 195, 247, 0.3);
+        }
+
+        /* ─── Notification Banner ─── */
+        .notif-banner {
+            background: rgba(79, 195, 247, 0.08);
+            border: 1px solid rgba(79, 195, 247, 0.15);
+            border-radius: 12px;
+            padding: 8px 12px;
+            margin-bottom: 12px;
+            display: none;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .notif-banner.show {
+            display: flex;
+        }
+
+        .notif-banner p {
+            font-size: 11px;
+            color: #99aacd;
+            flex: 1;
+        }
+
+        .notif-banner .btn {
+            padding: 4px 14px;
+            min-height: 32px;
+            font-size: 11px;
+        }
+
+        /* ─── Responsive ─── */
+        @media (max-width: 480px) {
+            body {
+                padding: 8px;
+            }
+            .container {
+                padding: 14px 10px 18px;
+                border-radius: 18px;
+            }
+            .days-number {
+                font-size: 52px;
+            }
+            .workout-input-row {
+                flex-direction: column;
+            }
+            .split-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+            .actions-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+            .streak-detail {
+                gap: 10px;
+                font-size: 11px;
+            }
+            .badge {
+                font-size: 11px;
+                padding: 3px 10px 3px 8px;
+            }
+            .points-box {
+                font-size: 16px;
+                padding: 6px 14px;
+            }
+        }
+
+        @media (max-width: 360px) {
+            .days-number {
+                font-size: 42px;
+            }
+            .container {
+                padding: 10px 8px 14px;
+            }
+            .split-grid {
+                grid-template-columns: 1fr;
+            }
+            .actions-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        html,
+        body {
+            overscroll-behavior: none;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ─── APP ─── -->
+    <div class="container" id="app">
+
+        <!-- Header -->
+        <div class="app-header">
+            <h1>🦁 Freedom Path</h1>
+            <div class="sub">track your journey & fitness</div>
+        </div>
+
+        <!-- Notification Banner -->
+        <div class="notif-banner" id="notifBanner">
+            <p>🔔 Get daily reminders</p>
+            <button class="btn btn-primary btn-sm" id="notifBtn">Enable</button>
+        </div>
+
+        <!-- Tabs -->
+        <div class="tabs">
+            <button class="tab-btn active" data-tab="tab1">📊 Progress</button>
+            <button class="tab-btn" data-tab="tab2">💪 Workouts</button>
+            <button class="tab-btn" data-tab="tab3">📋 Split</button>
+            <button class="tab-btn" data-tab="tab4">⚙️ Tools</button>
+        </div>
+
+        <!-- ─── TAB 1: PROGRESS ─── -->
+        <div class="tab-content active" id="tab1">
+            <div class="timer-section">
+                <div class="days-number" id="daysDisplay">0</div>
+                <div class="days-label">Days Clean</div>
+                <div class="streak-detail">
+                    <span>⏱️ <span class="num" id="hoursDisplay">00</span>h</span>
+                    <span>⏱️ <span class="num" id="minutesDisplay">00</span>m</span>
+                    <span>⏱️ <span class="num" id="secondsDisplay">00</span>s</span>
+                </div>
+                <div class="progress-wrap">
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+                <div class="next-badge-label" id="nextBadgeLabel">Next badge: —</div>
+            </div>
+
+            <div class="points-box">
+                ⭐ <span id="pointsDisplay">0</span> <span>points</span>
+            </div>
+
+            <div class="badge-section">
+                <h3>🏅 Badges Earned</h3>
+                <div class="badge-container" id="badgeContainer"></div>
+            </div>
+        </div>
+
+        <!-- ─── TAB 2: WORKOUTS ─── -->
+        <div class="tab-content" id="tab2">
+            <div class="workout-section">
+                <h3>💪 Log Workout</h3>
+                <div class="workout-input-row">
+                    <input type="text" id="workoutInput" placeholder="e.g., Bench Press 3x10" />
+                    <select id="workoutType">
+                        <option value="Strength">💪 Strength</option>
+                        <option value="Cardio">🏃 Cardio</option>
+                        <option value="Flexibility">🧘 Flexibility</option>
+                        <option value="HIIT">🔥 HIIT</option>
+                        <option value="Other">📌 Other</option>
+                    </select>
+                </div>
+                <div style="display:flex;gap:6px;margin-top:6px;">
+                    <input type="text" id="workoutSplitSelect" placeholder="Which split? (e.g., Push Day)" style="flex:2;padding:8px 12px;border-radius:10px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.08);color:#fff;font-size:13px;outline:none;" />
+                    <button class="btn btn-primary" id="logWorkoutBtn" style="flex:1;">Log</button>
+                </div>
+                <div class="workout-list" id="workoutList"></div>
+            </div>
+
+            <!-- Quick Stats -->
+            <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:4px;">
+                <div style="background:rgba(255,255,255,0.02);border-radius:10px;padding:8px;text-align:center;border:1px solid rgba(255,255,255,0.04);">
+                    <div style="font-size:18px;font-weight:700;color:#4fc3f7;" id="totalWorkouts">0</div>
+                    <div style="font-size:10px;color:#667799;">Total</div>
+                </div>
+                <div style="background:rgba(255,255,255,0.02);border-radius:10px;padding:8px;text-align:center;border:1px solid rgba(255,255,255,0.04);">
+                    <div style="font-size:18px;font-weight:700;color:#4ade80;" id="thisWeekWorkouts">0</div>
+                    <div style="font-size:10px;color:#667799;">This Week</div>
+                </div>
+                <div style="background:rgba(255,255,255,0.02);border-radius:10px;padding:8px;text-align:center;border:1px solid rgba(255,255,255,0.04);">
+                    <div style="font-size:18px;font-weight:700;color:#ffd866;" id="streakDays">0</div>
+                    <div style="font-size:10px;color:#667799;">Day Streak</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ─── TAB 3: WORKOUT SPLIT ─── -->
+        <div class="tab-content" id="tab3">
+            <div class="split-section">
+                <h3>📋 Your Workout Split</h3>
+                <div class="split-grid" id="splitGrid"></div>
+                <button class="btn btn-primary" id="addSplitBtn" style="width:100%;margin-top:10px;">+ Add New Split Day</button>
+            </div>
+
+            <div style="background:rgba(255,255,255,0.02);border-radius:12px;padding:12px;border:1px solid rgba(255,255,255,0.04);">
+                <h3 style="font-size:11px;color:#99aacd;text-transform:uppercase;letter-spacing:1.5px;margin-bottom:6px;">💡 Tips</h3>
+                <ul style="font-size:12px;color:#8899bb;list-style:none;padding:0;">
+                    <li style="padding:3px 0;">• Click a split day to log exercises quickly</li>
+                    <li style="padding:3px 0;">• Edit any split by tapping the ✎ icon</li>
+                    <li style="padding:3px 0;">• Delete a split by tapping the ✕ in edit mode</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- ─── TAB 4: TOOLS ─── -->
+        <div class="tab-content" id="tab4">
+            <div class="actions-grid">
+                <button class="btn btn-danger" id="resetBtn">🔄 Reset Progress</button>
+                <button class="btn btn-success" id="fakeUrgeBtn">🧘 Urge Timer</button>
+                <button class="btn btn-secondary" id="exportBtn">📤 Export Data</button>
+                <button class="btn btn-secondary" id="importBtn">📥 Import Data</button>
+            </div>
+            <input type="file" id="importFileInput" accept=".json" style="display:none;" />
+
+            <div style="margin-top:14px;background:rgba(255,255,255,0.02);border-radius:12px;padding:12px;border:1px solid rgba(255,255,255,0.04);">
+                <div style="font-size:11px;color:#667799;text-align:center;">
+                    All data is stored locally on your device.<br />
+                    Export to backup or transfer to another device.
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- ─── SPLIT EDITOR MODAL ─── -->
+    <div class="modal-overlay" id="splitModal">
+        <div class="modal">
+            <h2 id="splitModalTitle">Edit Split Day</h2>
+            <label>Day Name</label>
+            <input type="text" id="splitDayInput" placeholder="e.g., Push Day, Leg Day" />
+            <label>Muscle Groups</label>
+            <input type="text" id="splitMuscleInput" placeholder="e.g., Chest, Shoulders, Triceps" />
+            <label>Exercises (one per line)</label>
+            <textarea id="splitExercisesInput" placeholder="Bench Press 3x10&#10;Incline Press 3x12&#10;Lateral Raises 3x15"></textarea>
+            <div class="modal-actions">
+                <button class="btn btn-danger" id="deleteSplitBtn">🗑️ Delete</button>
+                <button class="btn btn-secondary" id="closeSplitModal">Cancel</button>
+                <button class="btn btn-primary" id="saveSplitBtn">💾 Save</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ─── TOAST ─── -->
+    <div class="toast" id="toast"></div>
+
+    <!-- ─── JAVASCRIPT ─── -->
+    <script>
+        (function() {
+            'use strict';
+
+            // ─── DOM refs ───
+            const daysDisplay = document.getElementById('daysDisplay');
+            const hoursDisplay = document.getElementById('hoursDisplay');
+            const minutesDisplay = document.getElementById('minutesDisplay');
+            const secondsDisplay = document.getElementById('secondsDisplay');
+            const pointsDisplay = document.getElementById('pointsDisplay');
+            const badgeContainer = document.getElementById('badgeContainer');
+            const progressFill = document.getElementById('progressFill');
+            const nextBadgeLabel = document.getElementById('nextBadgeLabel');
+            const workoutInput = document.getElementById('workoutInput');
+            const workoutType = document.getElementById('workoutType');
+            const workoutSplitSelect = document.getElementById('workoutSplitSelect');
+            const workoutList = document.getElementById('workoutList');
+            const resetBtn = document.getElementById('resetBtn');
+            const logWorkoutBtn = document.getElementById('logWorkoutBtn');
+            const fakeUrgeBtn = document.getElementById('fakeUrgeBtn');
+            const exportBtn = document.getElementById('exportBtn');
+            const importBtn = document.getElementById('importBtn');
+            const importFileInput = document.getElementById('importFileInput');
+            const toast = document.getElementById('toast');
+            const notifBanner = document.getElementById('notifBanner');
+            const notifBtn = document.getElementById('notifBtn');
+            const splitGrid = document.getElementById('splitGrid');
+            const addSplitBtn = document.getElementById('addSplitBtn');
+            const splitModal = document.getElementById('splitModal');
+            const splitModalTitle = document.getElementById('splitModalTitle');
+            const splitDayInput = document.getElementById('splitDayInput');
+            const splitMuscleInput = document.getElementById('splitMuscleInput');
+            const splitExercisesInput = document.getElementById('splitExercisesInput');
+            const saveSplitBtn = document.getElementById('saveSplitBtn');
+            const deleteSplitBtn = document.getElementById('deleteSplitBtn');
+            const closeSplitModal = document.getElementById('closeSplitModal');
+            const totalWorkouts = document.getElementById('totalWorkouts');
+            const thisWeekWorkouts = document.getElementById('thisWeekWorkouts');
+            const streakDays = document.getElementById('streakDays');
+
+            // ─── Constants ───
+            const BADGES = [
+                { days: 1, label: '⚔️ Warrior' },
+                { days: 3, label: '💪 Determined' },
+                { days: 7, label: '🛡️ Survivor' },
+                { days: 14, label: '🏆 Champion' },
+                { days: 21, label: '🔥 Unstoppable' },
+                { days: 30, label: '🦁 CHAD' },
+                { days: 60, label: '👑 Legend' },
+                { days: 90, label: '🧘 Master' },
+                { days: 180, label: '🌟 Ascended' },
+                { days: 365, label: '⚡ GOD MODE' }
+            ];
+
+            const DEFAULT_SPLIT = [
+                { id: 'push', day: 'Push Day', muscle: 'Chest, Shoulders, Triceps', exercises: ['Bench Press 3x10',
+                        'Incline Press 3x12', 'Lateral Raises 3x15', 'Tricep Pushdowns 3x12'
+                    ] },
+                { id: 'pull', day: 'Pull Day', muscle: 'Back, Biceps, Rear Delts', exercises: ['Pull Ups 3x8',
+                        'Rows 3x10', 'Face Pulls 3x15', 'Bicep Curls 3x12'
+                    ] },
+                { id: 'legs', day: 'Leg Day', muscle: 'Quads, Hamstrings, Calves', exercises: ['Squats 3x10',
+                        'Leg Press 3x12', 'Leg Curls 3x15', 'Calf Raises 3x15'
+                    ] },
+                { id: 'full', day: 'Full Body', muscle: 'Total Body', exercises: ['Deadlifts 3x8',
+                        'Overhead Press 3x10', 'Pull Ups 3x8', 'Squats 3x10'
+                    ] }
+            ];
+
+            // ─── State ───
+            let startDate;
+            let workouts = [];
+            let points = 0;
+            let lastBadgeCount = 0;
+            let urgeTimerInterval = null;
+            let urgeSeconds = 0;
+            let notificationPermission = false;
+            let workoutSplit = [];
+            let editingSplitId = null;
+            let splitCounter = 0;
+
+            // ─── Load from localStorage ───
+            function loadState() {
+                const savedStart = localStorage.getItem('freedomStart');
+                if (savedStart) {
+                    startDate = new Date(savedStart);
+                } else {
+                    startDate = new Date();
+                    localStorage.setItem('freedomStart', startDate.toISOString());
+                }
+
+                const savedWorkouts = localStorage.getItem('workouts');
+                if (savedWorkouts) {
+                    try { workouts = JSON.parse(savedWorkouts); } catch { workouts = []; }
+                } else {
+                    workouts = [];
+                }
+
+                const savedPoints = localStorage.getItem('points');
+                points = parseInt(savedPoints) || 0;
+
+                const savedSplit = localStorage.getItem('workoutSplit');
+                if (savedSplit) {
+                    try {
+                        workoutSplit = JSON.parse(savedSplit);
+                        // Ensure each split has an id
+                        workoutSplit.forEach(s => { if (!s.id) s.id = 'split_' + Date.now() + '_' + Math.random(); });
+                    } catch { workoutSplit = [...DEFAULT_SPLIT]; }
+                } else {
+                    workoutSplit = [...DEFAULT_SPLIT];
+                    localStorage.setItem('workoutSplit', JSON.stringify(workoutSplit));
+                }
+
+                // Set split counter
+                splitCounter = workoutSplit.length;
+            }
+
+            // ─── Save ───
+            function saveState() {
+                localStorage.setItem('freedomStart', startDate.toISOString());
+                localStorage.setItem('workouts', JSON.stringify(workouts));
+                localStorage.setItem('points', String(points));
+                localStorage.setItem('workoutSplit', JSON.stringify(workoutSplit));
+            }
+
+            // ─── Calculate days ───
+            function getTimeComponents() {
+                const now = new Date();
+                const diff = now - startDate;
+                const totalSec = Math.floor(diff / 1000);
+                const days = Math.floor(totalSec / 86400);
+                const hours = Math.floor((totalSec % 86400) / 3600);
+                const minutes = Math.floor((totalSec % 3600) / 60);
+                const seconds = totalSec % 60;
+                return { days, hours, minutes, seconds };
+            }
+
+            // ─── Points ───
+            function calculatePoints(days) {
+                const base = days * 10;
+                const streakBonus = Math.floor(days / 7) * 5;
+                const badgeCount = BADGES.filter(b => days >= b.days).length;
+                const badgeBonus = badgeCount * 50;
+                const workoutBonus = workouts.length * 5;
+                return base + streakBonus + badgeBonus + workoutBonus;
+            }
+
+            // ─── Badges ───
+            function getEarnedBadges(days) {
+                return BADGES.filter(b => days >= b.days);
+            }
+
+            function getNextBadge(days) {
+                for (const b of BADGES) {
+                    if (days < b.days) return b;
+                }
+                return null;
+            }
+
+            function getProgress(days) {
+                const next = getNextBadge(days);
+                if (!next) return 100;
+                const prev = BADGES.reduce((acc, b) => {
+                    if (b.days < next.days) return b.days;
+                    return acc;
+                }, 0);
+                const range = next.days - prev;
+                const progress = ((days - prev) / range) * 100;
+                return Math.min(progress, 100);
+            }
+
+            // ─── Render ───
+            function render() {
+                const { days, hours, minutes, seconds } = getTimeComponents();
+
+                daysDisplay.textContent = days;
+                hoursDisplay.textContent = String(hours).padStart(2, '0');
+                minutesDisplay.textContent = String(minutes).padStart(2, '0');
+                secondsDisplay.textContent = String(seconds).padStart(2, '0');
+
+                points = calculatePoints(days);
+                pointsDisplay.textContent = points;
+
+                const earned = getEarnedBadges(days);
+                badgeContainer.innerHTML = '';
+                BADGES.forEach(b => {
+                    const div = document.createElement('div');
+                    div.className = 'badge' + (days >= b.days ? '' : ' locked');
+                    div.textContent = b.label;
+                    badgeContainer.appendChild(div);
+                });
+
+                const prog = getProgress(days);
+                progressFill.style.width = prog + '%';
+
+                const next = getNextBadge(days);
+                if (next) {
+                    const remaining = next.days - days;
+                    nextBadgeLabel.textContent = `Next: ${next.label} in ${remaining} day${remaining > 1 ? 's' : ''}`;
+                } else {
+                    nextBadgeLabel.textContent = '🏁 All badges unlocked! 🎉';
+                }
+
+                const currentBadgeCount = earned.length;
+                if (currentBadgeCount > lastBadgeCount && currentBadgeCount > 0) {
+                    playSound('achievement');
+                    showToast(`🎉 New badge: ${earned[earned.length - 1].label}`, 'success');
+                    if (notificationPermission) {
+                        sendNotification('🎉 New Badge!', `You earned: ${earned[earned.length - 1].label}`);
+                    }
+                }
+                lastBadgeCount = currentBadgeCount;
+
+                renderWorkouts();
+                renderSplit();
+                renderStats();
+                saveState();
+            }
+
+            // ─── Render Workouts ───
+            function renderWorkouts() {
+                if (workouts.length === 0) {
+                    workoutList.innerHTML =
+                        `<div style="color:#556688; font-size:12px; padding:6px 0;">No workouts logged yet 💪</div>`;
+                    return;
+                }
+                workoutList.innerHTML = '';
+                const reversed = [...workouts].reverse();
+                reversed.forEach((w, idx) => {
+                    const realIdx = workouts.length - 1 - idx;
+                    const div = document.createElement('div');
+                    div.className = 'workout-item';
+                    const timeStr = new Date(w.timestamp).toLocaleDateString();
+                    const typeStr = w.type || 'Other';
+                    const emoji = { Strength: '💪', Cardio: '🏃', Flexibility: '🧘', HIIT: '🔥', Other: '📌' } [typeStr] ||
+                    '📌';
+                    div.innerHTML = `
+                        <div class="info">
+                            <span class="name">${w.text}</span>
+                            <span class="type-badge">${emoji} ${typeStr}</span>
+                            ${w.split ? `<span class="type-badge" style="background:rgba(255,215,0,0.08);color:#ffd866;border-color:rgba(255,215,0,0.1);">${w.split}</span>` : ''}
+                        </div>
+                        <span style="display:flex;align-items:center;gap:4px;">
+                            <span class="time">${timeStr}</span>
+                            <div class="actions">
+                                <button class="delete-workout" data-index="${realIdx}">✕</button>
+                            </div>
+                        </span>
+                    `;
+                    workoutList.appendChild(div);
+                });
+
+                document.querySelectorAll('.delete-workout').forEach(btn => {
+                    btn.addEventListener('click', function(e) {
+                        e.stopPropagation();
+                        const idx = parseInt(this.dataset.index);
+                        workouts.splice(idx, 1);
+                        saveState();
+                        render();
+                        showToast('Workout removed', 'info');
+                    });
+                });
+            }
+
+            // ─── Render Stats ───
+            function renderStats() {
+                totalWorkouts.textContent = workouts.length;
+
+                const now = new Date();
+                const weekStart = new Date(now);
+                weekStart.setDate(now.getDate() - now.getDay());
+                weekStart.setHours(0, 0, 0, 0);
+                const weekWorkouts = workouts.filter(w => w.timestamp >= weekStart.getTime());
+                thisWeekWorkouts.textContent = weekWorkouts.length;
+
+                // Workout streak
+                let streak = 0;
+                if (workouts.length > 0) {
+                    const sorted = [...workouts].sort((a, b) => b.timestamp - a.timestamp);
+                    let lastDate = new Date(sorted[0].timestamp);
+                    lastDate.setHours(0, 0, 0, 0);
+                    const today = new Date();
+                    today.setHours(0, 0, 0, 0);
+
+                    // Check if last workout is today or yesterday
+                    const diffDays = Math.floor((today - lastDate) / (1000 * 60 * 60 * 24));
+                    if (diffDays <= 1) {
+                        streak = 1;
+                        let checkDate = new Date(lastDate);
+                        // Check consecutive days backwards
+                        for (let i = 1; i < sorted.length; i++) {
+                            const prevDate = new Date(sorted[i].timestamp);
+                            prevDate.setHours(0, 0, 0, 0);
+                            const dayDiff = Math.floor((checkDate - prevDate) / (1000 * 60 * 60 * 24));
+                            if (dayDiff === 1) {
+                                streak++;
+                                checkDate = prevDate;
+                            } else if (dayDiff > 1) {
+                                break;
+                            }
+                        }
+                    }
+                }
+                streakDays.textContent = streak;
+            }
+
+            // ─── Render Split ───
+            function renderSplit() {
+                if (workoutSplit.length === 0) {
+                    splitGrid.innerHTML =
+                        `<div style="grid-column:1/-1;text-align:center;color:#556688;padding:20px;font-size:13px;">No split days yet. Add one below!</div>`;
+                    return;
+                }
+                splitGrid.innerHTML = '';
+                workoutSplit.forEach(split => {
+                    const card = document.createElement('div');
+                    card.className = 'split-card';
+                    card.innerHTML = `
+                        <div class="day">${split.day}</div>
+                        <div class="muscle">${split.muscle || 'Various'}</div>
+                        <div class="exercises">${split.exercises && split.exercises.length > 0 ? split.exercises.length + ' exercises' : 'No exercises'}</div>
+                        <button class="edit-split-btn" data-id="${split.id}">✎</button>
+                    `;
+                    card.addEventListener('click', function(e) {
+                        if (e.target.closest('.edit-split-btn')) return;
+                        // Quick log workout for this split
+                        if (split.exercises && split.exercises.length > 0) {
+                            const exercise = split.exercises[0];
+                            workoutInput.value = exercise;
+                            workoutSplitSelect.value = split.day;
+                            workoutType.value = 'Strength';
+                            logWorkout();
+                        }
+                    });
+                    splitGrid.appendChild(card);
+
+                    // Edit button
+                    const editBtn = card.querySelector('.edit-split-btn');
+                    editBtn.addEventListener('click', function(e) {
+                        e.stopPropagation();
+                        openSplitEditor(split.id);
+                    });
+                });
+            }
+
+            // ─── Split Editor ───
+            function openSplitEditor(splitId) {
+                const split = workoutSplit.find(s => s.id === splitId);
+                if (!split) return;
+
+                editingSplitId = splitId;
+                splitModalTitle.textContent = '✎ Edit ' + split.day;
+                splitDayInput.value = split.day || '';
+                splitMuscleInput.value = split.muscle || '';
+                splitExercisesInput.value = split.exercises ? split.exercises.join('\n') : '';
+                deleteSplitBtn.style.display = 'inline-flex';
+                splitModal.classList.add('show');
+            }
+
+            function closeSplitEditor() {
+                splitModal.classList.remove('show');
+                editingSplitId = null;
+                splitDayInput.value = '';
+                splitMuscleInput.value = '';
+                splitExercisesInput.value = '';
+                deleteSplitBtn.style.display = 'none';
+            }
+
+            function saveSplit() {
+                const day = splitDayInput.value.trim();
+                const muscle = splitMuscleInput.value.trim();
+                const exercisesText = splitExercisesInput.value.trim();
+                const exercises = exercisesText ? exercisesText.split('\n').filter(e => e.trim()) : [];
+
+                if (!day) {
+                    showToast('Please enter a day name', 'error');
+                    return;
+                }
+
+                if (editingSplitId) {
+                    // Edit existing
+                    const index = workoutSplit.findIndex(s => s.id === editingSplitId);
+                    if (index !== -1) {
+                        workoutSplit[index].day = day;
+                        workoutSplit[index].muscle = muscle;
+                        workoutSplit[index].exercises = exercises;
+                    }
+                    showToast('✅ Split updated!', 'success');
+                } else {
+                    // Add new
+                    workoutSplit.push({
+                        id: 'split_' + Date.now() + '_' + Math.random().toString(36).substr(2, 4),
+                        day: day,
+                        muscle: muscle,
+                        exercises: exercises
+                    });
+                    showToast('✅ New split added!', 'success');
+                }
+
+                saveState();
+                render();
+                closeSplitEditor();
+                playSound('motivation');
+            }
+
+            function deleteSplit() {
+                if (!editingSplitId) return;
+                if (!confirm('Delete this split day?')) return;
+
+                workoutSplit = workoutSplit.filter(s => s.id !== editingSplitId);
+                saveState();
+                render();
+                closeSplitEditor();
+                showToast('🗑️ Split deleted', 'info');
+            }
+
+            // ─── Log workout ───
+            function logWorkout() {
+                const text = workoutInput.value.trim();
+                if (!text) {
+                    showToast('Please enter a workout', 'error');
+                    return;
+                }
+
+                const type = workoutType.value || 'Other';
+                const split = workoutSplitSelect.value.trim() || '';
+
+                workouts.push({
+                    text: text,
+                    type: type,
+                    split: split,
+                    timestamp: Date.now()
+                });
+
+                workoutInput.value = '';
+                workoutSplitSelect.value = '';
+                saveState();
+                render();
+                playSound('motivation');
+                showToast(`💪 Workout logged! +5 pts`, 'success');
+
+                // Check if we should show a streak notification
+                const { days } = getTimeComponents();
+                if (days > 0 && days % 7 === 0) {
+                    showToast(`🔥 ${days} day streak! Keep going!`, 'success');
+                }
+            }
+
+            // ─── Reset ───
+            function resetProgress() {
+                if (!confirm('⚠️ Reset all progress? This cannot be undone.')) return;
+                if (prompt('Type "RESET" to confirm:') !== 'RESET') return;
+
+                startDate = new Date();
+                localStorage.setItem('freedomStart', startDate.toISOString());
+                workouts = [];
+                points = 0;
+                lastBadgeCount = 0;
+                saveState();
+                render();
+                playSound('failure');
+                showToast('🔄 Reset to Day 1', 'error');
+            }
+
+            // ─── Export ───
+            function exportData() {
+                const data = {
+                    version: '1.0',
+                    startDate: startDate.toISOString(),
+                    workouts: workouts,
+                    points: points,
+                    workoutSplit: workoutSplit,
+                    exportDate: new Date().toISOString()
+                };
+                const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `freedom-path-backup-${new Date().toISOString().slice(0,10)}.json`;
+                a.click();
+                URL.revokeObjectURL(url);
+                showToast('📤 Data exported!', 'success');
+            }
+
+            // ─── Import ───
+            function importData() {
+                importFileInput.click();
+            }
+
+            function handleImportFile(e) {
+                const file = e.target.files[0];
+                if (!file) return;
+
+                const reader = new FileReader();
+                reader.onload = function(event) {
+                    try {
+                        const data = JSON.parse(event.target.result);
+                        if (!data.workouts || !data.startDate) {
+                            showToast('Invalid backup file', 'error');
+                            return;
+                        }
+
+                        if (!confirm('This will replace all current data. Continue?')) return;
+
+                        startDate = new Date(data.startDate);
+                        workouts = data.workouts || [];
+                        points = data.points || 0;
+                        if (data.workoutSplit) {
+                            workoutSplit = data.workoutSplit;
+                        }
+
+                        saveState();
+                        render();
+                        showToast('📥 Data imported successfully!', 'success');
+                        playSound('achievement');
+                    } catch (err) {
+                        showToast('Error importing data', 'error');
+                    }
+                };
+                reader.readAsText(file);
+                importFileInput.value = '';
+            }
+
+            // ─── Urge Timer ───
+            function startUrgeTimer() {
+                if (urgeTimerInterval) {
+                    clearInterval(urgeTimerInterval);
+                    urgeTimerInterval = null;
+                    urgeSeconds = 0;
+                    fakeUrgeBtn.textContent = '🧘 Urge Timer';
+                    showToast('🧘 Timer stopped', 'info');
+                    return;
+                }
+
+                urgeSeconds = 300;
+                fakeUrgeBtn.textContent = '🧘 05:00';
+                showToast('🧘 Stay strong! 5 minutes', 'info');
+
+                urgeTimerInterval = setInterval(() => {
+                    urgeSeconds--;
+                    if (urgeSeconds <= 0) {
+                        clearInterval(urgeTimerInterval);
+                        urgeTimerInterval = null;
+                        fakeUrgeBtn.textContent = '🧘 Urge Timer';
+                        playSound('achievement');
+                        showToast('🎉 You beat the urge! +10 pts', 'success');
+                        points += 10;
+                        saveState();
+                        render();
+                        if (notificationPermission) {
+                            sendNotification('🎉 You did it!', 'You beat the urge! +10 points');
+                        }
+                        return;
+                    }
+                    const mins = Math.floor(urgeSeconds / 60);
+                    const secs = urgeSeconds % 60;
+                    fakeUrgeBtn.textContent = `🧘 ${String(mins).padStart(2,'0')}:${String(secs).padStart(2,'0')}`;
+                }, 1000);
+            }
+
+            // ─── Music ───
+            function playSound(type) {
+                try {
+                    const ctx = new(window.AudioContext || window.webkitAudioContext)();
+                    if (type === 'achievement') {
+                        const notes = [523, 659, 784, 1047];
+                        notes.forEach((freq, i) => {
+                            const osc = ctx.createOscillator();
+                            const gain = ctx.createGain();
+                            osc.connect(gain);
+                            gain.connect(ctx.destination);
+                            osc.frequency.value = freq;
+                            osc.type = 'sine';
+                            gain.gain.setValueAtTime(0.12, ctx.currentTime + i * 0.1);
+                            gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.1 + 0.2);
+                            osc.start(ctx.currentTime + i * 0.1);
+                            osc.stop(ctx.currentTime + i * 0.1 + 0.2);
+                        });
+                    } else if (type === 'failure') {
+                        const notes = [440, 523, 659];
+                        notes.forEach((freq, i) => {
+                            const osc = ctx.createOscillator();
+                            const gain = ctx.createGain();
+                            osc.connect(gain);
+                            gain.connect(ctx.destination);
+                            osc.frequency.value = freq;
+                            osc.type = 'sawtooth';
+                            gain.gain.setValueAtTime(0.08, ctx.currentTime + i * 0.15);
+                            gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.15 + 0.3);
+                            osc.start(ctx.currentTime + i * 0.15);
+                            osc.stop(ctx.currentTime + i * 0.15 + 0.3);
+                        });
+                    } else if (type === 'motivation') {
+                        const notes = [523, 659, 784];
+                        notes.forEach((freq, i) => {
+                            const osc = ctx.createOscillator();
+                            const gain = ctx.createGain();
+                            osc.connect(gain);
+                            gain.connect(ctx.destination);
+                            osc.frequency.value = freq;
+                            osc.type = 'sine';
+                            gain.gain.setValueAtTime(0.1, ctx.currentTime + i * 0.08);
+                            gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.08 + 0.15);
+                            osc.start(ctx.currentTime + i * 0.08);
+                            osc.stop(ctx.currentTime + i * 0.08 + 0.15);
+                        });
+                    }
+                } catch (e) {}
+            }
+
+            // ─── Toast ───
+            let toastTimeout = null;
+
+            function showToast(message, type = 'info') {
+                toast.textContent = message;
+                toast.className = 'toast ' + type + ' show';
+                clearTimeout(toastTimeout);
+                toastTimeout = setTimeout(() => {
+                    toast.classList.remove('show');
+                }, 3000);
+            }
+
+            // ─── Notifications ───
+            async function requestNotificationPermission() {
+                if (!('Notification' in window)) {
+                    showToast('Notifications not supported', 'error');
+                    return;
+                }
+                const result = await Notification.requestPermission();
+                if (result === 'granted') {
+                    notificationPermission = true;
+                    notifBanner.classList.remove('show');
+                    showToast('🔔 Notifications enabled!', 'success');
+                    sendNotification('🔔 Freedom Path', 'Your journey to self-mastery starts now!');
+                } else {
+                    showToast('Notifications denied', 'error');
+                }
+            }
+
+            function sendNotification(title, body) {
+                if (notificationPermission && 'Notification' in window) {
+                    try {
+                        const notif = new Notification(title, {
+                            body: body,
+                            icon: 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"%3E%3Ccircle cx="50" cy="50" r="45" fill="%234fc3f7"/%3E%3Ctext x="50" y="65" font-size="45" text-anchor="middle" fill="white"%3E🦁%3C/text%3E%3C/svg%3E',
+                            vibrate: [200, 100, 200],
+                            silent: false
+                        });
+                        setTimeout(() => notif.close(), 5000);
+                    } catch (e) {}
+                }
+            }
+
+            function setupDailyReminder() {
+                const lastReminder = localStorage.getItem('lastReminderDate');
+                const today = new Date().toDateString();
+                if (lastReminder !== today && notificationPermission) {
+                    const { days } = getTimeComponents();
+                    setTimeout(() => {
+                        sendNotification('🦁 Stay Strong!', `Day ${days} - You're doing great! 💪`);
+                        localStorage.setItem('lastReminderDate', today);
+                    }, 5000);
+                }
+            }
+
+            // ─── Tabs ───
+            function setupTabs() {
+                document.querySelectorAll('.tab-btn').forEach(btn => {
+                    btn.addEventListener('click', function() {
+                        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+                        document.querySelectorAll('.tab-content').forEach(c => c.classList.remove(
+                        'active'));
+                        this.classList.add('active');
+                        document.getElementById(this.dataset.tab).classList.add('active');
+                    });
+                });
+            }
+
+            // ─── Init ───
+            function init() {
+                loadState();
+                const days = getTimeComponents().days;
+                points = calculatePoints(days);
+                lastBadgeCount = getEarnedBadges(days).length;
+                saveState();
+                render();
+
+                if ('Notification' in window && Notification.permission === 'granted') {
+                    notificationPermission = true;
+                } else if ('Notification' in window && Notification.permission === 'default') {
+                    notifBanner.classList.add('show');
+                }
+
+                setupDailyReminder();
+                setupTabs();
+
+                setInterval(render, 1000);
+
+                // Event listeners
+                logWorkoutBtn.addEventListener('click', logWorkout);
+                workoutInput.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter') logWorkout();
+                });
+                resetBtn.addEventListener('click', resetProgress);
+                fakeUrgeBtn.addEventListener('click', startUrgeTimer);
+                exportBtn.addEventListener('click', exportData);
+                importBtn.addEventListener('click', importData);
+                importFileInput.addEventListener('change', handleImportFile);
+                notifBtn.addEventListener('click', requestNotificationPermission);
+
+                // Split modal
+                addSplitBtn.addEventListener('click', function() {
+                    editingSplitId = null;
+                    splitModalTitle.textContent = '➕ Add New Split Day';
+                    splitDayInput.value = '';
+                    splitMuscleInput.value = '';
+                    splitExercisesInput.value = '';
+                    deleteSplitBtn.style.display = 'none';
+                    splitModal.classList.add('show');
+                });
+
+                saveSplitBtn.addEventListener('click', saveSplit);
+                deleteSplitBtn.addEventListener('click', deleteSplit);
+                closeSplitModal.addEventListener('click', closeSplitEditor);
+
+                // Close modal on overlay click
+                splitModal.addEventListener('click', function(e) {
+                    if (e.target === this) closeSplitEditor();
+                });
+
+                // Enter key in modal inputs
+                splitDayInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') splitMuscleInput
+                    .focus(); });
+                splitMuscleInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') splitExercisesInput
+                    .focus(); });
+                splitExercisesInput.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' && e.ctrlKey) saveSplit();
+                });
+
+                // Auto-suggest split name in workout log
+                workoutSplitSelect.addEventListener('focus', function() {
+                    if (workoutSplit.length > 0) {
+                        const names = workoutSplit.map(s => s.day);
+                        this.placeholder = 'e.g., ' + names.join(', ');
+                    }
+                });
+
+                setTimeout(() => {
+                    showToast('🦁 Welcome! Track your journey & fitness.', 'info');
+                }, 500);
+
+                setTimeout(() => playSound('motivation'), 300);
+
+                document.addEventListener('visibilitychange', () => {
+                    if (!document.hidden) render();
+                });
+            }
+
+            // ─── Go ───
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', init);
+            } else {
+                init();
+            }
+
+        })();
+    </script>
+</body>
+</html>
